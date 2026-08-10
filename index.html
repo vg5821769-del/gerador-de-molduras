@@ -3,61 +3,302 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Foto de Apoio</title>
+    <title>Gerador de Foto de Apoio | Campanha</title>
+    <!-- Google Fonts para tipografia moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: column; align-items: center; padding: 20px; min-height: 100vh; }
-        h1 { font-size: 1.5rem; margin-bottom: 15px; text-align: center; color: #1a252f; }
-        
-        .container { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: center; }
-        
-        .canvas-wrapper { position: relative; width: 100%; max-width: 350px; height: 350px; border: 2px dashed #ccc; border-radius: 8px; overflow: hidden; background: #e9ecef; cursor: grab; margin-bottom: 15px; }
-        .canvas-wrapper:active { cursor: grabbing; }
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #06b6d4;
+            --dark: #0f172a;
+            --gray-light: #f8fafc;
+            --gray-border: #e2e8f0;
+            --text-main: #334155;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        /* Cabeçalho do Site */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            max-width: 600px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        header .badge {
+            background: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(165, 180, 252, 0.3);
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        /* Container Principal */
+        .main-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 480px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Área do Canvas */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            height: 360px;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #f1f5f9;
+            border: 3px solid var(--gray-border);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            cursor: grab;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .canvas-container:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.2);
+        }
+
+        .canvas-container:active { cursor: grabbing; }
+
         canvas { width: 100%; height: 100%; display: block; }
-        
-        .controls { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-        .control-group { display: flex; flex-direction: column; gap: 5px; }
-        label { font-size: 0.85rem; font-weight: 600; color: #555; }
-        
-        input[type="file"], select, input[type="range"] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
-        
-        .btn-download { background-color: #28a745; color: white; border: none; padding: 12px; font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
-        .btn-download:hover { background-color: #218838; }
-        
-        .instructions { font-size: 0.8rem; color: #6c757d; text-align: center; margin-top: 5px; }
+
+        /* Controles e Formulário */
+        .controls { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+
+        .control-group { display: flex; flex-direction: column; gap: 6px; }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--dark);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            border: 2px dashed var(--gray-border);
+            border-radius: 12px;
+            background: var(--gray-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        input[type="file"]:hover {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--gray-border);
+            border-radius: 10px;
+            background: #fff;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus { border-color: var(--primary); }
+
+        .instructions-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Botão de Download Moderno */
+        .btn-download {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-download:active { transform: translateY(0); }
+
+        /* Guia em Passos Ilustrativos */
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 25px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 10px;
+            border-radius: 16px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .step-card .icon { font-size: 1.5rem; margin-bottom: 6px; }
+        .step-card h4 { font-size: 0.8rem; font-weight: 700; color: #a5b4fc; }
+        .step-card p { font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+
+        /* Animações */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            header h1 { font-size: 1.75rem; }
+            .main-card { padding: 18px; }
+            .steps-container { grid-template-columns: 1fr; gap: 8px; }
+            .step-card { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 15px; }
+            .step-card .icon { margin-bottom: 0; }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Crie sua Foto de Apoio</h1>
-    
-    <div class="canvas-wrapper" id="canvasContainer">
+<header>
+    <span class="badge">✨ Moldura Oficial de Apoio</span>
+    <h1>Mostre o seu apoio!</h1>
+    <p>Adicione a moldura oficial à sua foto de perfil em segundos e compartilhe nas redes sociais.</p>
+</header>
+
+<div class="main-card">
+    <div class="canvas-container" id="canvasContainer">
         <canvas id="previewCanvas"></canvas>
     </div>
 
     <div class="controls">
         <div class="control-group">
-            <label for="uploadFoto">1. Escolha sua foto:</label>
+            <label for="uploadFoto">1. Selecione sua Foto</label>
             <input type="file" id="uploadFoto" accept="image/*">
         </div>
 
         <div class="control-group">
-            <label for="formatSelect">2. Formato da Rede Social:</label>
+            <label for="formatSelect">2. Formato da Rede Social</label>
             <select id="formatSelect">
-                <option value="1080x1080">Feed / Perfil Quadrado (1:1 - 1080x1080)</option>
-                <option value="1080x1920">Stories / Reels / TikTok (9:16 - 1080x1920)</option>
+                <option value="1080x1080">Perfil / Quadrado (1:1 - WhatsApp / Insta)</option>
+                <option value="1080x1920">Stories / Reels / TikTok (9:16 - Vertical)</option>
             </select>
         </div>
 
         <div class="control-group">
-            <label for="zoomRange">3. Ajustar Zoom da Foto:</label>
+            <label for="zoomRange">3. Zoom da Foto</label>
             <input type="range" id="zoomRange" min="0.1" max="3" step="0.01" value="1">
         </div>
 
-        <p class="instructions">💡 Clique e arraste a imagem na caixa acima para ajustar a posição.</p>
+        <div class="instructions-box">
+            <span>💡</span>
+            <span>Clique e arraste a imagem dentro do quadro para ajustar o enquadramento.</span>
+        </div>
 
-        <button class="btn-download" id="downloadBtn">Baixar Foto Pronta</button>
+        <button class="btn-download" id="downloadBtn">
+            <span>⬇️</span> Baixar Foto Pronta
+        </button>
+    </div>
+</div>
+
+<!-- Cards Ilustrativos de Passos -->
+<div class="steps-container">
+    <div class="step-card">
+        <div class="icon">📸</div>
+        <div>
+            <h4>1. Envie a foto</h4>
+            <p>Escolha da galeria</p>
+        </div>
+    </div>
+    <div class="step-card">
+        <div class="icon">✨</div>
+        <div>
+            <h4>2. Enquadre</h4>
+            <p>Ajuste zoom e posição</p>
+        </div>
+    </div>
+    <div class="step-card">
+        <div class="icon">🚀</div>
+        <div>
+            <h4>3. Publique</h4>
+            <p>Baixe em alta qualidade</p>
+        </div>
     </div>
 </div>
 
@@ -78,20 +319,19 @@
     let isDragging = false;
     let startX, startY;
 
-    // Pega o nome da moldura na URL
+    // Obtém o parâmetro ?moldura= da URL
     const urlParams = new URLSearchParams(window.location.search);
     const molduraParam = urlParams.get('moldura');
 
     if (molduraParam) {
         const img = new Image();
-        // Carrega a imagem sem bloquear CORS local
         img.src = "molduras/" + molduraParam.toLowerCase() + ".png";
         img.onload = () => {
             overlayImage = img;
             draw();
         };
         img.onerror = () => {
-            alert(`A moldura "${molduraParam}.png" não foi encontrada dentro da pasta "molduras". Verifique o nome do arquivo no GitHub.`);
+            alert(`A moldura "${molduraParam}.png" não foi encontrada na pasta "molduras". Verifique se o nome está correto no GitHub.`);
         };
     }
 
@@ -105,7 +345,7 @@
     function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // 1. Desenha a foto do usuário (Fundo)
+        // 1. Foto do Usuário
         if (userImage) {
             ctx.save();
             const w = userImage.width * scale;
@@ -114,7 +354,7 @@
             ctx.restore();
         }
 
-        // 2. Desenha a moldura por cima (Frente)
+        // 2. Moldura Transparente
         if (overlayImage) {
             ctx.drawImage(overlayImage, 0, 0, canvas.width, canvas.height);
         }
@@ -146,7 +386,7 @@
 
     formatSelect.addEventListener('change', updateCanvasSize);
 
-    // Controles de Arrastar com o Mouse
+    // Controles de Arraste (Mouse)
     canvas.addEventListener('mousedown', (e) => {
         isDragging = true;
         const rect = canvas.getBoundingClientRect();
@@ -166,7 +406,7 @@
         draw();
     });
 
-    // Controles Touch (Celular)
+    // Controles Touch (Celulares)
     canvas.addEventListener('touchstart', (e) => {
         if (e.touches.length === 1) {
             isDragging = true;
@@ -188,10 +428,9 @@
         draw();
     });
 
-    // Download da imagem montada
     downloadBtn.addEventListener('click', () => {
         if (!userImage) {
-            alert('Por favor, escolha sua foto antes de baixar!');
+            alert('Por favor, selecione sua foto antes de baixar!');
             return;
         }
         const link = document.createElement('a');
